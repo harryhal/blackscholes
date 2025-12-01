@@ -1,0 +1,85 @@
+import math
+
+import numpy as np
+
+import matplotlib as mpl
+
+import matplotlib.pyplot as plt
+
+from math import log, sqrt, pi, exp
+
+from scipy.stats import norm
+
+from pandas import DataFrame
+
+## define two functions, d1 and d2 in Black-Scholes model
+
+def d1(S,K,T,r,q,sigma):
+
+# change sigma*sqrt(T) to (sigma*sqrt(T))
+
+    return(log(S/K)+(r - q +sigma**2/2.)*T)/(sigma*sqrt(T))
+
+def d2(S,K,T,r,q,sigma):
+
+    return d1(S,K,T,r,q,sigma)-sigma*sqrt(T)
+
+
+
+## define the call options price function
+
+def bs_call(S,K,T,r,q,sigma):
+
+    return S*exp(-q*T)*norm.cdf(d1(S,K,T,r,q,sigma))-K*exp(-r*T)*norm.cdf(d2(S,K,T,r,q,sigma))
+
+
+
+## define the put options price function
+
+def bs_put(S,K,T,r,q,sigma):
+
+    return K*exp(-r*T)-S*exp(-q*T)+bs_call(S,K,T,r,q,sigma)
+
+# Intrinsic Value and Time value
+
+#S = 61
+
+K = 60
+
+T = 1
+
+r = 0.04
+
+q = 0.0
+
+sigma = 0.25
+
+
+
+# Generate spot prices
+
+S = np.linspace(10, 200, 20)
+
+h = np.maximum(S - K, 0) # payoff of the option
+
+C = [bs_call(Szero,K,T,r,q,sigma) for Szero in S] #BS call option values
+
+
+
+plt.figure()
+
+plt.plot(S, h, 'b-.', lw=3, label='Intrinsic Value')
+
+plt.plot(S, C, 'r', lw=3, label='Time Value')
+
+plt.grid(True)
+
+plt.legend(loc=0)
+
+plt.xlabel('Spot Price of Underlying')
+
+plt.ylabel('Option Value in Current Time')
+
+
+
+#print(C)
